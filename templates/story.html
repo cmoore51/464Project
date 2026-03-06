@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<article class="story-page">
+  <a class="back-link" href="/news">&larr; Back to News</a>
+  <h1>{{ story.title }}</h1>
+  <div class="story-meta">
+    <span class="chip">{{ story.category }}</span>
+    <span>{{ story.created_at.strftime('%b %d, %Y %I:%M %p') if story.created_at else '' }}</span>
+  </div>
+  <img class="story-hero" src="{{ story.image_url }}" alt="{{ story.title }}">
+  <p class="story-snippet">{{ story.snippet }}</p>
+  <div class="story-content">{{ story.content }}</div>
+</article>
+{% endblock %}

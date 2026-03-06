@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>Top Stories</h1>
+  <p>Latest headlines from local, business, technology, and more.</p>
+  <a class="btn" href="/news">Browse All News</a>
+</section>
+
+<section>
+  <h2 class="section-title">Latest</h2>
+  <div class="story-grid">
+    {% for story in stories %}
+      <article class="story-card">
+        <a href="/story/{{ story.id }}" class="story-image-link">
+          <img src="{{ story.image_url }}" alt="{{ story.title }}">
+        </a>
+        <div class="story-body">
+          <div class="story-meta">
+            <span class="chip">{{ story.category }}</span>
+            <span>{{ story.created_at.strftime('%b %d, %Y') if story.created_at else '' }}</span>
+          </div>
+          <h3><a href="/story/{{ story.id }}">{{ story.title }}</a></h3>
+          <p>{{ story.snippet }}</p>
+        </div>
+      </article>
+    {% else %}
+      <p>No stories yet.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-header">
+  <h1>All News</h1>
+  <p>Use categories to filter stories.</p>
+</section>
+
+<div class="category-row">
+  <button class="chip-btn{% if not active_category %} active{% endif %}" data-category="">All</button>
+  {% for category in categories %}
+    <button class="chip-btn{% if active_category == category %} active{% endif %}" data-category="{{ category }}">{{ category }}</button>
+  {% endfor %}
+</div>
+
+<div id="storyGrid" class="story-grid">
+  {% for story in stories %}
+    <article class="story-card">
+      <a href="/story/{{ story.id }}" class="story-image-link">
+        <img src="{{ story.image_url }}" alt="{{ story.title }}">
+      </a>
+      <div class="story-body">
+        <div class="story-meta">
+          <span class="chip">{{ story.category }}</span>
+          <span>{{ story.created_at.strftime('%b %d, %Y') if story.created_at else '' }}</span>
+        </div>
+        <h3><a href="/story/{{ story.id }}">{{ story.title }}</a></h3>
+        <p>{{ story.snippet }}</p>
+      </div>
+    </article>
+  {% else %}
+    <p>No stories found for this category.</p>
+  {% endfor %}
+</div>
+{% endblock %}
