@@ -68,6 +68,23 @@ def fetch_categories():
     conn.close()
     return [r["category"] for r in rows if r.get("category")]
 
+def insert_story(title, snippet, content, category, image_url):
+    """Insert a new story into the database."""
+    conn = get_conn()
+    cur = conn.cursor()
+
+    cur.execute(
+        """
+        INSERT INTO stories (title, snippet, content, category, image_url)
+        VALUES (%s, %s, %s, %s, %s)
+        """,
+        (title, snippet, content, category, image_url),
+    )
+
+    conn.commit()
+    cur.close()
+    conn.close()
+
 
 @app.get("/")
 def page_home():
@@ -110,6 +127,26 @@ def api_story_detail(story_id):
     if not story:
         return jsonify({"error": "Story not found"}), 404
     return jsonify(story)
+
+@app.post("/api/stories")
+def api_create_story():
+    """Create a new story."""
+    # debug print
+    print("POST /api/stories called")
+    data = request.json
+
+    title = data.get("title")
+    snippet = data.get("snippet")
+    content = data.get("content")
+    category = data.get("category")
+    image_url = data.get("image_url")
+
+    if not title or not content:
+        return jsonify({"error": "Missing required fields"}), 400
+
+    insert_story(title, snippet, content, category, image_url)
+
+    return jsonify({"message": "Story created"})
 
 
 if __name__ == "__main__":

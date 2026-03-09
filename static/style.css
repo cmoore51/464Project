@@ -244,3 +244,56 @@ body {
     height: 190px;
   }
 }
+
+/* story upload form */
+/* Upload Story Form */
+#storyForm {
+  margin-top: 18px;
+  display: grid;
+  gap: 10px;
+  max-width: 520px;
+}
+
+#storyForm input,
+#storyForm textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  font-size: 0.95rem;
+  font-family: inherit;
+  background: #fff;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+#storyForm textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+#storyForm input:focus,
+#storyForm textarea:focus {
+  outline: none;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 2px rgba(21, 94, 239, 0.12);
+}
+
+#storyForm button {
+  align-self: flex-start;
+  border: none;
+  cursor: pointer;
+  background: var(--brand);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-weight: 600;
+  transition: background 0.15s ease, transform 0.05s ease;
+}
+
+#storyForm button:hover {
+  background: var(--brand-dark);
+}
+
+#storyForm button:active {
+  transform: translateY(1px);
+}
