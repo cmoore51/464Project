@@ -5,6 +5,18 @@ CREATE DATABASE IF NOT EXISTS news_portal CHARACTER SET utf8mb4 COLLATE utf8mb4_
 USE news_portal;
 
 DROP TABLE IF EXISTS stories;
+DROP TABLE IF EXISTS users;
+DROP TABLE IF EXISTS story_likes;
+DROP TABLE IF EXISTS story_saves;
+DROP TABLE IF EXISTS story_hidden;
+
+CREATE TABLE users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(80) NOT NULL UNIQUE,
+  email VARCHAR(120) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) CHARACTER SET utf8mb4;
 
 CREATE TABLE stories (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -13,11 +25,38 @@ CREATE TABLE stories (
   content TEXT NOT NULL,
   category VARCHAR(80) NOT NULL,
   image_url VARCHAR(500),
-  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  author_id INT DEFAULT NULL 
 );
+
+CREATE TABLE story_likes (
+  user_id INT NOT NULL,
+  story_id INT NOT NULL,
+  PRIMARY KEY (user_id, story_id)
+) CHARACTER SET utf8mb4;
+
+CREATE TABLE story_saves (
+  user_id INT NOT NULL,
+  story_id INT NOT NULL,
+  PRIMARY KEY (user_id, story_id)
+) CHARACTER SET utf8mb4;
+
+CREATE TABLE story_hidden (
+  user_id INT NOT NULL,
+  story_id INT NOT NULL,
+  PRIMARY KEY (user_id, story_id)
+) CHARACTER SET utf8mb4;
 
 CREATE INDEX idx_stories_created_at ON stories(created_at);
 CREATE INDEX idx_stories_category ON stories(category);
+
+-- Insert sample users
+INSERT INTO users (username, email, password_hash, created_at) VALUES
+('alice', 'alice@example.com', 'pbkdf2:sha256:600000$dummy$dummy', '2026-03-01 10:00:00'),
+('bob', 'bob@example.com', 'pbkdf2:sha256:600000$dummy$dummy', '2026-03-02 11:00:00'),
+('charlie', 'charlie@example.com', 'pbkdf2:sha256:600000$dummy$dummy', '2026-03-03 12:00:00'),
+('diana', 'diana@example.com', 'pbkdf2:sha256:600000$dummy$dummy', '2026-03-04 13:00:00'),
+('eve', 'eve@example.com', 'pbkdf2:sha256:600000$dummy$dummy', '2026-03-05 14:00:00');
 
 INSERT INTO stories (title, snippet, content, category, image_url, created_at) VALUES
 ('City Council Approves Downtown Transit Overhaul', 'A multi-year transit redesign will add bus-only lanes, safer crossings, and expanded service hours.', 'The city council voted 9-2 to approve a three-phase transit overhaul focused on reducing commute times and improving rider safety. Phase one starts this summer with dedicated bus lanes and traffic-signal priority on major corridors. Officials say the full plan will be funded through a mix of state grants and local bonds, while business groups are requesting implementation support for affected streets.', 'Local', 'https://picsum.photos/seed/news1/900/500', '2026-03-06 08:10:00'),
@@ -32,3 +71,18 @@ INSERT INTO stories (title, snippet, content, category, image_url, created_at) V
 ('School District Pilots AI Tutoring Assistant', 'Two high schools are testing an AI study tool for math and science support after class hours.', 'District officials said the pilot includes guardrails on data usage, teacher oversight, and usage analytics tied to academic outcomes. Students can access guided hints, practice quizzes, and multilingual explanations, but final grading remains teacher-managed. The district board will review performance metrics before deciding on expansion.', 'Education', 'https://picsum.photos/seed/news10/900/500', '2026-03-01 15:45:00'),
 ('Farmers Report Strong Winter Produce Output', 'Mild early-season conditions and irrigation upgrades contributed to above-forecast yields.', 'Regional agriculture groups said spinach, lettuce, and greenhouse tomato volumes exceeded preseason projections. Distributors expect short-term wholesale price relief, though transportation costs remain elevated. Producers are now preparing contingency plans as late-spring weather variability increases.', 'Economy', 'https://picsum.photos/seed/news11/900/500', '2026-03-01 09:10:00'),
 ('Airport Unveils Contactless Security Lanes', 'The terminal''s redesigned screening area aims to cut peak wait times with automated bin return systems.', 'Airport leadership said initial rollout data shows average queue reductions of 18 percent during morning rush periods. The upgrade also includes accessibility-focused lane design and expanded staff training. Full deployment across all checkpoints is expected by early summer.', 'Travel', 'https://picsum.photos/seed/news12/900/500', '2026-02-28 18:00:00');
+
+-- Insert sample likes for some stories
+INSERT INTO story_likes (user_id, story_id) VALUES
+(1, 1), (2, 1), (3, 1), -- Story 1: 3 likes
+(1, 2), (4, 2), -- Story 2: 2 likes
+(2, 3), (3, 3), (4, 3), (5, 3), -- Story 3: 4 likes
+(1, 4), (2, 4), -- Story 4: 2 likes
+(3, 5), (5, 5), -- Story 5: 2 likes
+(1, 6), (2, 6), (3, 6), (4, 6), (5, 6), -- Story 6: 5 likes
+(2, 7), -- Story 7: 1 like
+(1, 8), (3, 8), (4, 8), -- Story 8: 3 likes
+(2, 9), (5, 9), -- Story 9: 2 likes
+(1, 10), (2, 10), (3, 10), -- Story 10: 3 likes
+(4, 11), -- Story 11: 1 like
+(1, 12), (2, 12), (3, 12), (4, 12), (5, 12); -- Story 12: 5 likes

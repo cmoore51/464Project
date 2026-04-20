@@ -1,34 +1,84 @@
 {% extends "base.html" %}
+{% block title %}All News — NewsPortal{% endblock %}
 {% block content %}
-<section class="page-header">
-  <h1>All News</h1>
-  <p>Use categories to filter stories.</p>
-</section>
 
+<div class="page-header">
+  <h1>All News</h1>
+  <p>Browse and filter the latest stories.</p>
+</div>
+
+<!-- Search bar -->
+<form class="search-form" method="GET" action="/news">
+  <input type="text" name="q" placeholder="Search stories…" value="{{ search or '' }}" class="search-input">
+  {% if active_category %}
+    <input type="hidden" name="category" value="{{ active_category }}">
+  {% endif %}
+  <button type="submit" class="btn">Search</button>
+  {% if search %}
+    <a class="btn btn-outline" href="/news{% if active_category %}?category={{ active_category }}{% endif %}">Clear</a>
+  {% endif %}
+</form>
+
+{% if search %}
+  <p class="search-result-label">Results for: <strong>{{ search }}</strong> — {{ stories|length }} found</p>
+{% endif %}
+
+<!-- Category chips -->
 <div class="category-row">
-  <button class="chip-btn{% if not active_category %} active{% endif %}" data-category="">All</button>
-  {% for category in categories %}
-    <button class="chip-btn{% if active_category == category %} active{% endif %}" data-category="{{ category }}">{{ category }}</button>
+  <button class="chip-btn {% if not active_category %}active{% endif %}"
+          data-category="" onclick="filterCategory(this, '')">All</button>
+  {% for cat in categories %}
+    <button class="chip-btn {% if active_category == cat %}active{% endif %}"
+            data-category="{{ cat }}" onclick="filterCategory(this, '{{ cat }}')">{{ cat }}</button>
   {% endfor %}
 </div>
 
-<div id="storyGrid" class="story-grid">
+<div class="story-grid" id="storyGrid">
   {% for story in stories %}
-    <article class="story-card">
+    <article class="story-card" id="card-{{ story.id }}">
       <a href="/story/{{ story.id }}" class="story-image-link">
-        <img src="{{ story.image_url }}" alt="{{ story.title }}">
+        <img src="{{ story.image_url or 'https://picsum.photos/seed/news-' ~ story.id ~ '/900/500' }}" alt="{{ story.title }}">
       </a>
       <div class="story-body">
         <div class="story-meta">
-          <span class="chip">{{ story.category }}</span>
+          <span class="chip">{{ story.category or 'General' }}</span>
           <span>{{ story.created_at.strftime('%b %d, %Y') if story.created_at else '' }}</span>
         </div>
         <h3><a href="/story/{{ story.id }}">{{ story.title }}</a></h3>
         <p>{{ story.snippet }}</p>
+        {% if user %}
+          <div class="story-actions">
+            <button class="action-btn like-btn {% if story.id in liked %}active{% endif %}"
+                    data-id="{{ story.id }}" title="Like">
+              ♥ <span class="like-count">{{ story.like_count }}</span>
+            </button>
+            <button class="action-btn save-btn {% if story.id in saved %}active{% endif %}"
+                    data-id="{{ story.id }}" title="Save">
+              {% if story.id in saved %}★ Saved{% else %}☆ Save{% endif %}
+            </button>
+            <button class="action-btn hide-btn"
+                    data-id="{{ story.id }}" title="Hide this story">
+              ✕ Hide
+            </button>
+          </div>
+        {% endif %}
       </div>
     </article>
   {% else %}
-    <p>No stories found for this category.</p>
+    <p>No stories found.</p>
   {% endfor %}
 </div>
+
+<script>
+function filterCategory(btn, category) {
+  const q = new URLSearchParams(window.location.search).get("q") || "";
+  let url = "/news";
+  const params = new URLSearchParams();
+  if (category) params.set("category", category);
+  if (q) params.set("q", q);
+  const qs = params.toString();
+  window.location.href = url + (qs ? "?" + qs : "");
+}
+</script>
+<script src="{{ url_for('static', filename='interactions.js') }}"></script>
 {% endblock %}

@@ -1,14 +1,45 @@
 {% extends "base.html" %}
+{% block title %}{{ story.title }} — NewsPortal{% endblock %}
 {% block content %}
-<article class="story-page">
-  <a class="back-link" href="/news">&larr; Back to News</a>
-  <h1>{{ story.title }}</h1>
-  <div class="story-meta">
-    <span class="chip">{{ story.category }}</span>
-    <span>{{ story.created_at.strftime('%b %d, %Y %I:%M %p') if story.created_at else '' }}</span>
+
+<div class="story-page">
+  <a class="back-link" href="/news">← Back to News</a>
+
+  <div class="story-page-header">
+    <div class="story-meta" style="margin-top:14px;">
+      <span class="chip">{{ story.category or 'General' }}</span>
+      <span>{{ story.created_at.strftime('%B %d, %Y') if story.created_at else '' }}</span>
+      {% if story.author_name %}
+        <span>By <strong>{{ story.author_name }}</strong></span>
+      {% endif %}
+    </div>
+    <h1 style="margin:10px 0 6px;">{{ story.title }}</h1>
+    <p class="story-snippet">{{ story.snippet }}</p>
   </div>
-  <img class="story-hero" src="{{ story.image_url }}" alt="{{ story.title }}">
-  <p class="story-snippet">{{ story.snippet }}</p>
+
+  {% if story.image_url %}
+    <img src="{{ story.image_url }}" alt="{{ story.title }}" class="story-hero">
+  {% endif %}
+
   <div class="story-content">{{ story.content }}</div>
-</article>
+
+  {% if user %}
+    <div class="story-actions story-actions-lg" style="margin-top:20px;">
+      <button class="action-btn like-btn {% if liked %}active{% endif %}"
+              data-id="{{ story.id }}" id="likeBtn">
+        ♥ <span class="like-count">{{ story.like_count }}</span> Likes
+      </button>
+      <button class="action-btn save-btn {% if saved %}active{% endif %}"
+              data-id="{{ story.id }}" id="saveBtn">
+        {% if saved %}★ Saved{% else %}☆ Save{% endif %}
+      </button>
+      {% if user.id == story.author_id %}
+        <a class="action-btn edit-link" href="/manage/edit/{{ story.id }}">✏ Edit</a>
+        <button class="action-btn delete-btn" data-id="{{ story.id }}">🗑 Delete</button>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+
+<script src="{{ url_for('static', filename='interactions.js') }}"></script>
 {% endblock %}

@@ -1,69 +1,54 @@
 {% extends "base.html" %}
+{% block title %}NewsPortal — Home{% endblock %}
 {% block content %}
+
 <section class="hero">
-  <h1>Upload News Story</h1>
-
-  <form id="storyForm">
-      <input type="text" id="title" placeholder="Title" required><br>
-      <input type="text" id="snippet" placeholder="Snippet"><br>
-      <input type="text" id="category" placeholder="Category"><br>
-      <input type="text" id="image_url" placeholder="Image URL"><br>
-      <textarea id="content" placeholder="Full story content" required></textarea><br>
-
-      <button type="submit">Upload Story</button>
-  </form>
-
-  <h2>Top Stories</h2>
+  <h1>Top Stories</h1>
   <p>Latest headlines from local, business, technology, and more.</p>
   <a class="btn" href="/news">Browse All News</a>
+  {% if user %}
+    <a class="btn btn-outline" href="/upload">+ Upload Story</a>
+  {% endif %}
 </section>
 
 <section>
   <h2 class="section-title">Latest</h2>
   <div class="story-grid">
     {% for story in stories %}
-      <article class="story-card">
+      <article class="story-card" id="card-{{ story.id }}">
         <a href="/story/{{ story.id }}" class="story-image-link">
-          <img src="{{ story.image_url }}" alt="{{ story.title }}">
+          <img src="{{ story.image_url or 'https://picsum.photos/seed/news-' ~ story.id ~ '/900/500' }}" alt="{{ story.title }}">
         </a>
         <div class="story-body">
           <div class="story-meta">
-            <span class="chip">{{ story.category }}</span>
+            <span class="chip">{{ story.category or 'General' }}</span>
             <span>{{ story.created_at.strftime('%b %d, %Y') if story.created_at else '' }}</span>
           </div>
           <h3><a href="/story/{{ story.id }}">{{ story.title }}</a></h3>
           <p>{{ story.snippet }}</p>
+          {% if user %}
+            <div class="story-actions">
+              <button class="action-btn like-btn {% if story.id in liked %}active{% endif %}"
+                      data-id="{{ story.id }}" title="Like">
+                ♥ <span class="like-count">{{ story.like_count }}</span>
+              </button>
+              <button class="action-btn save-btn {% if story.id in saved %}active{% endif %}"
+                      data-id="{{ story.id }}" title="Save">
+                {% if story.id in saved %}★ Saved{% else %}☆ Save{% endif %}
+              </button>
+              <button class="action-btn hide-btn"
+                      data-id="{{ story.id }}" title="Hide this story">
+                ✕ Hide
+              </button>
+            </div>
+          {% endif %}
         </div>
       </article>
     {% else %}
-      <p>No stories yet.</p>
+      <p>No stories yet. <a href="/upload">Upload one!</a></p>
     {% endfor %}
   </div>
 </section>
 
-<script>
-document.getElementById("storyForm").addEventListener("submit", async function(e) {
-    e.preventDefault();
-
-    const data = {
-        title: document.getElementById("title").value,
-        snippet: document.getElementById("snippet").value,
-        content: document.getElementById("content").value,
-        category: document.getElementById("category").value,
-        image_url: document.getElementById("image_url").value
-    };
-
-    const res = await fetch("/api/stories", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify(data)
-    });
-
-    const result = await res.json();
-    alert(result.message || result.error);
-
-    location.reload();
-});
-</script>
-
+<script src="{{ url_for('static', filename='interactions.js') }}"></script>
 {% endblock %}

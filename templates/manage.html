@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}My Stories — NewsPortal{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>My Stories</h1>
+  <p>Manage your published articles.</p>
+  <a class="btn" href="/upload">+ New Story</a>
+</div>
+
+{% if stories %}
+<div class="manage-table-wrap">
+  <table class="manage-table">
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>Category</th>
+        <th>Published</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for story in stories %}
+      <tr id="manage-row-{{ story.id }}">
+        <td><a href="/story/{{ story.id }}">{{ story.title }}</a></td>
+        <td><span class="chip">{{ story.category or '—' }}</span></td>
+        <td>{{ story.created_at.strftime('%b %d, %Y') if story.created_at else '—' }}</td>
+        <td class="action-cell">
+          <a class="action-btn edit-link" href="/manage/edit/{{ story.id }}">✏ Edit</a>
+          <button class="action-btn delete-btn" data-id="{{ story.id }}">🗑 Delete</button>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+  <p class="empty-msg">You haven't published any stories yet. <a href="/upload">Upload your first one!</a></p>
+{% endif %}
+
+<script src="{{ url_for('static', filename='interactions.js') }}"></script>
+{% endblock %}

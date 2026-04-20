@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Saved Stories — NewsPortal{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>Saved Stories</h1>
+  <p>Articles you've bookmarked for later.</p>
+</div>
+
+{% if stories %}
+<div class="story-grid">
+  {% for story in stories %}
+    <article class="story-card" id="card-{{ story.id }}">
+      <a href="/story/{{ story.id }}" class="story-image-link">
+        <img src="{{ story.image_url or 'https://picsum.photos/seed/news-' ~ story.id ~ '/900/500' }}" alt="{{ story.title }}">
+      </a>
+      <div class="story-body">
+        <div class="story-meta">
+          <span class="chip">{{ story.category or 'General' }}</span>
+          <span>{{ story.created_at.strftime('%b %d, %Y') if story.created_at else '' }}</span>
+        </div>
+        <h3><a href="/story/{{ story.id }}">{{ story.title }}</a></h3>
+        <p>{{ story.snippet }}</p>
+        <div class="story-actions">
+          <button class="action-btn like-btn {% if story.id in liked %}active{% endif %}"
+                  data-id="{{ story.id }}" title="Like">
+            ♥ <span class="like-count"></span>
+          </button>
+          <button class="action-btn save-btn active"
+                  data-id="{{ story.id }}" title="Unsave">
+            ★ Saved
+          </button>
+        </div>
+      </div>
+    </article>
+  {% endfor %}
+</div>
+{% else %}
+  <p class="empty-msg">No saved stories yet. Browse <a href="/news">all news</a> and save articles you want to read later.</p>
+{% endif %}
+
+<script src="{{ url_for('static', filename='interactions.js') }}"></script>
+{% endblock %}

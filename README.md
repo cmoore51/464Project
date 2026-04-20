@@ -17,6 +17,8 @@ Basic news website that reads stories from MySQL and renders them in cards/pages
 2. Create and seed the database:
    ```bash
    mysql -u root -proot < init.sql
+   or run
+   python -c "from db import populate_db; populate_db()"
    ```
 3. Start the app:
    ```bash

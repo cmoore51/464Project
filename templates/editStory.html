@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Edit Story — NewsPortal{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>Edit Story</h1>
+  <p>Update your published article.</p>
+</div>
+
+<div class="form-card">
+  <form method="POST" action="/manage/edit/{{ story.id }}">
+    <div class="form-group">
+      <label for="title">Title <span class="required">*</span></label>
+      <input type="text" id="title" name="title" value="{{ story.title }}" required>
+    </div>
+    <div class="form-group">
+      <label for="snippet">Snippet</label>
+      <input type="text" id="snippet" name="snippet" value="{{ story.snippet or '' }}">
+    </div>
+    <div class="form-group">
+      <label for="category">Category</label>
+      <input type="text" id="category" name="category" value="{{ story.category or '' }}">
+    </div>
+    <div class="form-group">
+      <label for="image_url">Image URL</label>
+      <input type="url" id="image_url" name="image_url" value="{{ story.image_url or '' }}">
+    </div>
+    <div class="form-group">
+      <label for="content">Full Story <span class="required">*</span></label>
+      <textarea id="content" name="content" required>{{ story.content }}</textarea>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn">Save Changes</button>
+      <a href="/manage" class="btn btn-outline">Cancel</a>
+    </div>
+  </form>
+</div>
+
+{% endblock %}
