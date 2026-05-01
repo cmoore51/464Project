@@ -289,7 +289,7 @@ def page_edit_story(story_id):
     if story["author_id"] != user["id"]:
         flash("You can only edit your own stories.", "error")
         return redirect(url_for("page_manage"))
-    return render_template("edit_story.html", story=story, user=user)
+    return render_template("editStory.html", story=story, user=user)
 
 
 @app.post("/manage/edit/<int:story_id>")
